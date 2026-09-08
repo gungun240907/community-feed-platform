@@ -99,11 +99,11 @@ async function main() {
   r = await req('POST', `/posts/${postId}/downvote`, { token: tB });
   check('POSTS downvote', r.status === 200, `status=${r.status} ${JSON.stringify(r.data || {}).substring(0, 80)}`);
 
-  // ---------- REPORT (same endpoint the fixed button uses; new user has 0 rep -> 403 rep-gate) ----------
+  // ---------- REPORT (any authenticated user can now report) ----------
   r = await req('POST', `/admin/posts/${postId}/report`, { token: tB, body: { reason: 'spam' } });
   const reportStatus = r.status;
   const reportBody = JSON.stringify(r.data || {});
-  check('REPORT endpoint reachable (403 rep-gate expected for new user)', [400, 403].includes(reportStatus), `status=${reportStatus} ${reportBody.substring(0, 100)}`);
+  check('REPORT by new user succeeds', reportStatus === 201, `status=${reportStatus} ${reportBody.substring(0, 100)}`);
 
   // ---------- USERS / SOCIAL ----------
   r = await req('GET', `/users/${uA}`);
