@@ -71,7 +71,7 @@ function splitPhone(e164) {
 
 /**
  * Request an OTP from Message Central. The provider generates the code and
- * delivers it via SMS/WhatsApp. Returns the verificationId (truthy) on success.
+ * delivers it via SMS. Returns the verificationId (truthy) on success.
  */
 async function sendOtp({ user, channel = 'SMS' }) {
   if (!isConfigured()) return null;
@@ -87,7 +87,7 @@ async function sendOtp({ user, channel = 'SMS' }) {
   }
 
   const { countryCode, mobileNumber } = splitPhone(e164);
-  const flowType = channel === 'WHATSAPP' ? 'WHATSAPP' : 'SMS';
+  const flowType = 'SMS';
 
   // NOTE: do NOT pass a `message`/`type` param — that triggers the discontinued
   // "Old MessageNow/VerifyNow-WA" path. Plain send lets the provider generate
@@ -159,7 +159,7 @@ async function validateOtp({ verificationId, code, channel = 'SMS' }) {
     return false;
   }
 
-  const flowType = channel === 'WHATSAPP' ? 'WHATSAPP' : 'SMS';
+  const flowType = 'SMS';
   try {
     const { data } = await axios.get(`${BASE}/verification/v3/validateOtp`, {
       params: { verificationId, code, flowType },

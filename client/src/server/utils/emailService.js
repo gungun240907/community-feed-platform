@@ -1,5 +1,4 @@
 const nodemailer = require('nodemailer');
-const whatsappService = require('./whatsappService');
 
 let transporter = null;
 
@@ -271,46 +270,26 @@ async function sendPasswordResetEmail(user, newPassword) {
 
 async function sendOtpSms({ user, otp, purpose }) {
   if (!user.phone) {
-    console.log('[emailService] No phone number; cannot deliver OTP via SMS/WhatsApp.');
+    console.log('[emailService] No phone number; cannot deliver OTP via SMS.');
     return { delivered: false, via: null };
   }
 
   const mc = require('./messageCentralService');
   const smsProvider = (process.env.OTP_SMS_PROVIDER || 'messagecentral').toLowerCase();
-  const waProvider = (process.env.OTP_WHATSAPP_PROVIDER || 'meta').toLowerCase();
 
-  // 1) SMS via Message Central (real-time, no DLT registration required).
-  //    Message Central generates+verifies the code; sendOtp returns a
-  //    verificationId we persist and later validate against.
+  // SMS via Message Central (real-time, no DLT registration required).
+  // Message Central generates+verifies the code; sendOtp returns a
+  // verificationId we persist and later validate against.
   if (smsProvider === 'messagecentral' && mc.isConfigured()) {
     try {
       const verificationId = await mc.sendOtp({ user, channel: 'SMS' });
       if (verificationId) return { delivered: true, via: 'sms', providerVerificationId: verificationId };
-      console.warn('[emailService] Message Central SMS failed; trying WhatsApp.');
     } catch (e) {
       console.error('[emailService] Message Central SMS error:', e.message);
     }
   }
 
-  // 2) WhatsApp: Message Central (if enabled) else Meta Cloud API.
-  if (waProvider === 'messagecentral' && mc.isConfigured()) {
-    try {
-      const verificationId = await mc.sendOtp({ user, channel: 'WHATSAPP' });
-      if (verificationId)
-        return { delivered: true, via: 'whatsapp', providerVerificationId: verificationId };
-    } catch (e) {
-      console.error('[messageCentral] Message Central WhatsApp error:', e.message);
-    }
-  } else if (whatsappService.isConfigured()) {
-    try {
-      const sent = await whatsappService.sendOtp(user.phone, otp);
-      if (sent) return { delivered: true, via: 'whatsapp' };
-    } catch (e) {
-      console.error('[emailService] Meta WhatsApp error:', e.message);
-    }
-  }
-
-  console.log('[emailService] No SMS/WhatsApp channel available; OTP will fall back to email.');
+  console.log('[emailService] No SMS channel available; OTP will fall back to email.');
   return { delivered: false, via: null };
 }
 
@@ -322,32 +301,20 @@ async function sendOtpSms({ user, otp, purpose }) {
 function otpChannelConfig() {
   const mc = require('./messageCentralService');
   const smsProvider = (process.env.OTP_SMS_PROVIDER || 'messagecentral').toLowerCase();
-  const waProvider = (process.env.OTP_WHATSAPP_PROVIDER || 'meta').toLowerCase();
 
   const sms = smsProvider === 'messagecentral' && mc.isConfigured() ? 'messagecentral' : null;
-  let whatsapp = null;
-  if (waProvider === 'messagecentral' && mc.isConfigured()) whatsapp = 'messagecentral';
-  else if (whatsappService.isConfigured()) whatsapp = 'meta';
 
   return {
     sms, // 'messagecentral' | null
-    whatsapp, // 'messagecentral' | 'meta' | null
     emailFallback: true,
-    order: [sms, whatsapp, 'email'].filter(Boolean),
+    order: [sms, 'email'].filter(Boolean),
   };
 }
 
 async function sendPasswordResetSms(user, newPassword) {
   if (!user.phone) {
-    console.log('[emailService] No phone number; cannot deliver password reset via WhatsApp.');
+    console.log('[emailService] No phone number; cannot deliver password reset via SMS.');
     return false;
-  }
-  if (whatsappService.isConfigured()) {
-    const delivered = await whatsappService.sendPasswordReset(user.phone, newPassword);
-    if (delivered) return true;
-    console.log('[emailService] WhatsApp password reset failed; falling back to email.');
-  } else {
-    console.log('[emailService] WhatsApp not configured; falling back to email for password reset.');
   }
   return sendPasswordResetEmail(user, newPassword);
 }

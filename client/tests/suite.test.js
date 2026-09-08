@@ -578,12 +578,12 @@ test('close-vote requires 250 reputation and forbids own question', async () => 
   assert.strictEqual(own.status, 400);
 });
 
-test('reporting a post requires 500 reputation and follows report rules', async () => {
-  // alice creates the post; guru (>=500 reputation) reports it.
+test('reporting a post follows report rules for all users', async () => {
+  // alice creates the post; anyone can report (no reputation gate).
   const target = await post(ctx.tokens.alice, 'reportable post #nodejs');
   const targetId = target.data.post._id;
 
-  // Reporting is a privilege unlocked at 500 reputation.
+  // Any authenticated user can report.
   const byHighRep = await api(ctx.base, 'POST', `/api/admin/posts/${targetId}/report`, {
     token: ctx.tokens.guru,
     body: { reason: 'spam' },
@@ -597,12 +597,12 @@ test('reporting a post requires 500 reputation and follows report rules', async 
   });
   assert.strictEqual(duplicate.status, 409);
 
-  // A user below 500 reputation cannot report (privilege gate).
+  // A user below 500 reputation can also report (gate removed).
   const lowRep = await api(ctx.base, 'POST', `/api/admin/posts/${targetId}/report`, {
     token: ctx.tokens.bob,
     body: { reason: 'spam' },
   });
-  assert.strictEqual(lowRep.status, 403);
+  assert.strictEqual(lowRep.status, 201);
 
   // A user cannot report their own post.
   const ownPost = await post(ctx.tokens.guru, 'my own reportable post #nodejs');
@@ -714,7 +714,7 @@ test('language switch to a non-French language requires a registered mobile numb
   assert.strictEqual(denied.data.missingField, 'phone');
 });
 
-test('language switch to a non-French language is verified via mobile (SMS/WhatsApp) OTP', async () => {
+test('language switch to a non-French language is verified via mobile (SMS) OTP', async () => {
   const User = ctx.mongoose.model('User');
   await User.findByIdAndUpdate(ctx.users.alice._id, { phone: '+15550001111' });
 
@@ -722,26 +722,31 @@ test('language switch to a non-French language is verified via mobile (SMS/Whats
   // this request via the resend cooldown.
   await ctx.mongoose.model('Otp').deleteMany({ user: ctx.users.alice._id, purpose: 'language_switch' });
 
-  // Simulate a configured, working WhatsApp provider so the non-French OTP is
-  // actually delivered via WhatsApp (the intended path). We mock the Meta Graph
-  // API call so the test does not depend on network/credentials, and we restore
+  // Simulate a configured Message Central SMS provider so the non-French OTP is
+  // actually delivered via SMS (the intended path). We mock the provider's HTTP
+  // calls so the test does not depend on network/credentials, and we restore
   // everything afterwards to avoid leaking into other tests.
-  process.env.WHATSAPP_ACCESS_TOKEN = 'test-token';
-  process.env.WHATSAPP_PHONE_NUMBER_ID = '12345';
+  process.env.MC_AUTH_TOKEN = 'test-mc-token';
   const axios = require('axios');
   const originalPost = axios.post;
-  axios.post = async () => ({ data: { messages: [{ id: 'wamid.test' }] } });
+  const originalGet = axios.get;
+  axios.post = async () => ({
+    data: { status: 'SUCCESS', data: { verificationId: 'vid-test' } },
+  });
+  axios.get = async () => ({
+    data: { status: 'SUCCESS', data: { verificationStatus: 'VERIFICATION_COMPLETED' } },
+  });
 
   try {
     const request = await api(ctx.base, 'POST', '/api/language/request', {
       token: ctx.tokens.alice,
       body: { language: 'pt' },
     });
-    assert.strictEqual(request.status, 200);
+    assert.strictEqual(request.status, 200, 'req status: ' + JSON.stringify(request.data));
     assert.strictEqual(request.data.type, 'phone', 'requested type stays phone');
-    assert.strictEqual(request.data.channel, 'phone', 'actual delivery channel is phone (WhatsApp)');
+    assert.strictEqual(request.data.channel, 'phone', 'actual delivery channel is phone (SMS)');
     assert.strictEqual(request.data.delivery.channel, 'phone');
-    assert.strictEqual(request.data.delivery.method, 'whatsapp');
+    assert.strictEqual(request.data.delivery.method, 'sms');
     assert.strictEqual(request.data.code, undefined, 'the OTP must never be returned');
     assert.strictEqual(request.data.delivery.contact, '+15550001111');
 
@@ -764,8 +769,8 @@ test('language switch to a non-French language is verified via mobile (SMS/Whats
     assert.strictEqual(noCreds.status, 400, 'verification requires an otp');
   } finally {
     axios.post = originalPost;
-    delete process.env.WHATSAPP_ACCESS_TOKEN;
-    delete process.env.WHATSAPP_PHONE_NUMBER_ID;
+    axios.get = originalGet;
+    delete process.env.MC_AUTH_TOKEN;
     await User.findByIdAndUpdate(ctx.users.alice._id, { $unset: { phone: 1 } });
   }
 });

@@ -68,7 +68,7 @@ function ReportRow({ reportGroup, onAction }) {
   return (
     <div className="card overflow-hidden transition-all duration-200 hover:shadow-md">
       <div
-        className="p-4 sm:p-6 flex items-start justify-between cursor-pointer hover:bg-surface-50 transition-colors"
+        className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between cursor-pointer hover:bg-surface-50 transition-colors"
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -85,7 +85,7 @@ function ReportRow({ reportGroup, onAction }) {
             <p className="text-sm text-surface-500 mt-1.5 line-clamp-2 leading-relaxed">{post.content}</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 ml-4">
+        <div className="flex items-center gap-1.5 sm:ml-4 mt-3 sm:mt-0 flex-wrap">
           <button
             className="touch-btn rounded-xl text-surface-400 hover:text-red-500 hover:bg-red-50 transition-all"
             onClick={(e) => { e.stopPropagation(); handleDeletePost(); }}

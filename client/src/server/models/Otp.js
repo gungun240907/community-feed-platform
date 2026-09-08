@@ -22,7 +22,7 @@ const otpSchema = new mongoose.Schema(
     // delegated to the provider via its verificationId instead of our local hash.
     provider: { type: String, default: null }, // e.g. 'messagecentral'
     providerVerificationId: { type: String, default: null },
-    providerChannel: { type: String, default: null }, // 'sms' | 'whatsapp'
+    providerChannel: { type: String, default: null }, // 'sms'
     type: { type: String, enum: ['email', 'phone'], required: true },
     // For `language_switch` OTPs, the exact language the OTP was issued for.
     // Verification must match this so a French (email) OTP cannot be used to

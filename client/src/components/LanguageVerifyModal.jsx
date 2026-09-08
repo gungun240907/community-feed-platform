@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Loader2, Send, AlertCircle, Mail, Phone, MessageCircle } from 'lucide-react';
+import { X, Loader2, Send, AlertCircle, Mail, Phone } from 'lucide-react';
 import { languageAPI } from '../utils/api';
 import { useTranslation } from '../context/I18nContext';
 
@@ -80,18 +80,10 @@ export default function LanguageVerifyModal({ targetLang, onClose, onVerified })
         ) : (
           <div className="space-y-4">
             <div className="flex items-center gap-2.5 p-3 rounded-xl text-sm bg-primary-50 text-primary-700 border border-primary-200">
-              {method === 'whatsapp' ? (
-                <MessageCircle size={16} />
-              ) : method === 'sms' ? (
-                <Phone size={16} />
-              ) : (
-                <Mail size={16} />
-              )}
+              {method === 'sms' ? <Phone size={16} /> : <Mail size={16} />}
               <span>
                 {t(
-                  method === 'whatsapp'
-                    ? 'language.verify.whatsappOTP'
-                    : method === 'sms'
+                  method === 'sms'
                     ? 'language.verify.smsOTP'
                     : 'language.verify.emailOTP'
                 )}

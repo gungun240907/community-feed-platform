@@ -191,10 +191,10 @@ export default function SubscriptionPage() {
               </div>
             </div>
 
-            <div className="flex gap-3 mt-6">
+            <div className="flex flex-col sm:flex-row gap-3 mt-6">
               {subscription.cancelAtPeriodEnd ? (
                 <button
-                  className="btn-primary text-sm"
+                  className="btn-primary text-sm justify-center"
                   onClick={handleReactivate}
                   disabled={actionLoading === 'reactivate'}
                 >
@@ -203,7 +203,7 @@ export default function SubscriptionPage() {
                 </button>
               ) : (
                 <button
-                  className="btn-danger text-sm"
+                  className="btn-danger text-sm justify-center"
                   onClick={handleCancel}
                   disabled={actionLoading === 'cancel'}
                 >
@@ -211,7 +211,7 @@ export default function SubscriptionPage() {
                   {t('subscription.cancel')}
                 </button>
               )}
-              <a href="/pricing" className="btn-secondary text-sm">
+              <a href="/pricing" className="btn-secondary text-sm justify-center">
                 <Crown size={16} className="mr-1.5" /> {t('subscription.upgrade')}
               </a>
             </div>

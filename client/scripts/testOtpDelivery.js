@@ -2,16 +2,16 @@
  * Manual live-delivery test for the OTP transport.
  *
  * Triggers a real OTP send through Message Central to a phone number you
- * provide, so you can confirm SMS/WhatsApp delivery works end-to-end without
+ * provide, so you can confirm SMS delivery works end-to-end without
  * triggering a full language-switch flow. Uses the SAME code path as production
  * (messageCentralService). NOTE: Message Central generates the code itself, so
  * the code that arrives on the device is NOT shown here.
  *
  * Usage:
- *   node scripts/testOtpDelivery.js <phone> [SMS|WHATSAPP]
- *   node scripts/testOtpDelivery.js +919876543210 SMS
+ *   node scripts/testOtpDelivery.js <phone>
+ *   node scripts/testOtpDelivery.js +919876543210
  *
- * Or set env: TEST_PHONE=+919876543210 TEST_CHANNEL=SMS
+ * Or set env: TEST_PHONE=+919876543210
  *
  * Requires MC_* creds in .env (MC_AUTH_TOKEN recommended).
  */
@@ -21,10 +21,10 @@ const { normalizePhone } = require('../src/server/utils/phone');
 
 async function main() {
   const phone = process.argv[2] || process.env.TEST_PHONE;
-  const channel = (process.argv[3] || process.env.TEST_CHANNEL || 'SMS').toUpperCase();
+  const channel = 'SMS';
 
   if (!phone) {
-    console.error('Missing phone number. Usage: node scripts/testOtpDelivery.js <phone> [SMS|WHATSAPP]');
+    console.error('Missing phone number. Usage: node scripts/testOtpDelivery.js <phone>');
     process.exit(2);
   }
 

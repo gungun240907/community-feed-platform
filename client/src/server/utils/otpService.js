@@ -203,22 +203,22 @@ async function createAndSendOtp({ user, purpose, type = 'email', ip = '', delive
   });
 
   let delivered = false;
-  let deliveredVia = null; // 'sms' | 'whatsapp' | 'email' — channel actually used
+  let deliveredVia = null; // 'sms' | 'email' — channel actually used
   let providerVerificationId = null; // set when a provider (MC) generates the code
   if (deliver) {
     try {
       if (type === 'phone') {
-        // Try real-time SMS/WhatsApp delivery (Message Central / Meta). When no
-        // channel is configured or delivery fails, fall back to email so
-        // verification still works.
+        // Try real-time SMS delivery (Message Central). When no channel is
+        // configured or delivery fails, fall back to email so verification
+        // still works.
         const smsResult = await sendOtpSms({ user, otp: code, purpose });
         if (smsResult && smsResult.delivered) {
           delivered = true;
-          deliveredVia = smsResult.via; // 'sms' | 'whatsapp'
+          deliveredVia = smsResult.via; // 'sms'
           providerVerificationId = smsResult.providerVerificationId || null;
         } else {
           console.warn(
-            '[otpService] SMS/WhatsApp unavailable or delivery failed; falling back to email.'
+            '[otpService] SMS unavailable or delivery failed; falling back to email.'
           );
           delivered = await sendOtpEmail({ user, otp: code, purpose });
           deliveredVia = 'email';

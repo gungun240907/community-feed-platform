@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Search, X } from 'lucide-react';
 import { useRouter } from 'next/router';
 
-export default function SearchBar() {
+export default function SearchBar({ fullWidth = false }) {
   const [query, setQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef(null);
@@ -36,7 +36,7 @@ export default function SearchBar() {
     <form
       onSubmit={handleSubmit}
       className={`relative flex items-center transition-all duration-200 flex-shrink-0 ${
-        isFocused ? 'w-40 sm:w-64' : 'w-28 sm:w-48'
+        fullWidth ? 'w-full' : isFocused ? 'w-40 sm:w-64' : 'w-28 sm:w-48'
       }`}
     >
       <Search size={15} className="absolute left-2.5 text-surface-400 pointer-events-none" />

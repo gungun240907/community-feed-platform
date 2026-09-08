@@ -51,10 +51,6 @@ async function run() {
   const bad = await mc.sendOtp({ user: { phone: 'not-a-phone' }, channel: 'SMS' });
   assert.strictEqual(bad, null, 'invalid phone should not send');
 
-  // WhatsApp channel maps to flowType=WHATSAPP.
-  await mc.sendOtp({ user: { phone: '+919876543210' }, channel: 'WHATSAPP' });
-  assert.strictEqual(lastRequest.opts.params.flowType, 'WHATSAPP');
-
   // validateOtp returns true on VERIFICATION_COMPLETED.
   const ok = await mc.validateOtp({ verificationId: 'vid-123', code: '654321', channel: 'SMS' });
   assert.strictEqual(ok, true, 'validateOtp should return true on completed status');

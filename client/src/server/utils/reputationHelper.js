@@ -41,7 +41,7 @@ async function getReputationPrivileges(reputation) {
     commentWithoutRestriction: reputation >= 50,
     editCommunityPosts: reputation >= 100,
     voteToClose: reputation >= 250,
-    reportContent: reputation >= 500,
+    reportContent: true,
     canTransfer: reputation > 50,
   };
 }

@@ -1,5 +1,5 @@
 /**
- * Normalize a stored phone number into E.164 format for WhatsApp/SMS delivery.
+ * Normalize a stored phone number into E.164 format for SMS delivery.
  *
  * User.phone is currently a free-form string, so this best-effort helper:
  *  - strips spaces, dashes, parentheses and dots

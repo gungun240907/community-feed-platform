@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const { authenticate } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/admin');
-const { requireReputation } = require('../middleware/reputation');
 const {
   getReportedPosts,
   dismissReport,
@@ -24,6 +23,6 @@ router.put('/users/:userId/unsuspend', requireAdmin, unsuspendUser);
 router.get('/stats', requireAdmin, getDashboardStats);
 router.get('/login-logs', requireAdmin, getAllLoginLogs);
 
-router.post('/posts/:id/report', requireReputation(500), createReport);
+router.post('/posts/:id/report', createReport);
 
 module.exports = router;

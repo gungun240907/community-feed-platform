@@ -565,7 +565,7 @@ export default function ProfilePage() {
                 { label: t('profile.privileges.comment'), required: 50, unlocked: privileges.privileges.commentWithoutRestriction },
                 { label: t('profile.privileges.edit'), required: 100, unlocked: privileges.privileges.editCommunityPosts },
                 { label: t('profile.privileges.vote'), required: 250, unlocked: privileges.privileges.voteToClose },
-                { label: t('profile.privileges.report'), required: 500, unlocked: privileges.privileges.reportContent },
+                { label: t('profile.privileges.report'), required: 0, unlocked: privileges.privileges.reportContent },
               ].map(({ label, required, unlocked }) => (
                 <div key={label} className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${unlocked ? 'bg-emerald-50 border-emerald-200' : 'bg-surface-50 border-surface-200'}`}>
                   <div className="flex items-center gap-3">

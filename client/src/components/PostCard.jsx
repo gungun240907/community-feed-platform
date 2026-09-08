@@ -26,6 +26,9 @@ const PostCard = memo(function PostCard({ post, onUpdate, onDelete }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState('');
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState('');
+  const [reportSuccess, setReportSuccess] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState('');
@@ -111,15 +114,33 @@ const PostCard = memo(function PostCard({ post, onUpdate, onDelete }) {
   }, [post._id, onDelete]);
 
   const handleReport = useCallback(async () => {
-    if (!reportReason) return;
+    if (!reportReason || reportLoading) return;
+    setReportLoading(true);
+    setReportError('');
+    setReportSuccess(false);
     try {
       await postAPI.report(post._id, { reason: reportReason });
-      setShowReportModal(false);
+      setReportSuccess(true);
       setReportReason('');
+      setTimeout(() => {
+        setShowReportModal(false);
+        setReportSuccess(false);
+      }, 1500);
     } catch (err) {
       console.error('Failed to report post:', err);
+      setReportError(
+        err.response?.data?.error || 'Failed to submit report. Please try again.'
+      );
+      if (err.response?.status === 409) {
+        setTimeout(() => {
+          setShowReportModal(false);
+          setReportError('');
+        }, 3000);
+      }
+    } finally {
+      setReportLoading(false);
     }
-  }, [post._id, reportReason]);
+  }, [post._id, reportReason, reportLoading]);
 
   const handleShare = useCallback(async () => {
     postAPI.share(post._id).catch(() => {});
@@ -394,25 +415,41 @@ const PostCard = memo(function PostCard({ post, onUpdate, onDelete }) {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in overflow-y-auto">
           <div className="bg-card dark:bg-[#1e2732] dark:border dark:border-[#38444d] rounded-2xl p-6 max-w-sm w-full shadow-float space-y-4 animate-scale-in">
             <h3 className="font-semibold text-lg text-surface-900">{t('post.reportModal.title')}</h3>
-            <select
-              className="input-field"
-              value={reportReason}
-              onChange={(e) => setReportReason(e.target.value)}
-            >
-              <option value="">{t('post.reportModal.selectReason')}</option>
-              <option value="spam">{t('post.reportModal.reason.spam')}</option>
-              <option value="harassment">{t('post.reportModal.reason.harassment')}</option>
-              <option value="inappropriate">{t('post.reportModal.reason.inappropriate')}</option>
-              <option value="misinformation">{t('post.reportModal.reason.misinformation')}</option>
-              <option value="plagiarism">{t('post.reportModal.reason.plagiarism')}</option>
-              <option value="other">{t('post.reportModal.reason.other')}</option>
-            </select>
-            <div className="flex gap-3 justify-end">
-              <button className="btn-secondary" onClick={() => setShowReportModal(false)}>{t('common.cancel')}</button>
-              <button className="btn-danger" onClick={handleReport} disabled={!reportReason}>
-                {t('post.reportModal.submit')}
-              </button>
-            </div>
+            {reportSuccess ? (
+              <div className="flex flex-col items-center justify-center py-4 space-y-2 text-center">
+                <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-500/15 flex items-center justify-center">
+                  <AlertTriangle size={22} className="text-emerald-600" />
+                </div>
+                <p className="text-sm font-medium text-surface-700 dark:text-surface-200">Report submitted successfully</p>
+              </div>
+            ) : (
+              <>
+                <select
+                  className="input-field"
+                  value={reportReason}
+                  onChange={(e) => { setReportReason(e.target.value); setReportError(''); }}
+                >
+                  <option value="">{t('post.reportModal.selectReason')}</option>
+                  <option value="spam">{t('post.reportModal.reason.spam')}</option>
+                  <option value="harassment">{t('post.reportModal.reason.harassment')}</option>
+                  <option value="inappropriate">{t('post.reportModal.reason.inappropriate')}</option>
+                  <option value="misinformation">{t('post.reportModal.reason.misinformation')}</option>
+                  <option value="plagiarism">{t('post.reportModal.reason.plagiarism')}</option>
+                  <option value="other">{t('post.reportModal.reason.other')}</option>
+                </select>
+                {reportError && (
+                  <p className="text-sm text-red-600 bg-red-50 dark:bg-red-500/10 dark:text-red-400 rounded-lg px-3 py-2">
+                    {reportError}
+                  </p>
+                )}
+                <div className="flex gap-3 justify-end">
+                  <button className="btn-secondary" onClick={() => { setShowReportModal(false); setReportError(''); setReportReason(''); }}>{t('common.cancel')}</button>
+                  <button className="btn-danger" onClick={handleReport} disabled={!reportReason || reportLoading}>
+                    {reportLoading ? <><Loader2 size={16} className="animate-spin" /> ...</> : t('post.reportModal.submit')}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
